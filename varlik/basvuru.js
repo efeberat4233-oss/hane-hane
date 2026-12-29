@@ -1,5 +1,5 @@
-// Başvurular bu adrese gider (aksehirhaberportalı.com'un posta programlarının tanıdığı yazılışı).
-const ALICI = 'info@xn--aksehirhaberportal-v0c.com';
+// Başvuruyu e-postaya çevirip info@ adresine gönderen dosya
+const ADRES = 'https://xn--aksehirhaberportal-v0c.com/aile-basvuru.php';
 const EN_AZ_UYE = 2, EN_COK_UYE = 5;   // başvuran hariç: takım 3-6 kişi. Sayı kesinleşince yalnız burası ve sayfa metni değişir.
 
 const $ = s => document.querySelector(s);
@@ -57,36 +57,31 @@ function sorun(alan) {
 }
 form.addEventListener('input', e => { if (e.target.hasAttribute('aria-invalid')) hataYaz(e.target, sorun(e.target)); });
 
-function metinYap() {
-  const f = form.elements, s = [];
-  s.push('HANE HANE BAŞVURUSU', '', 'Aile: ' + f.soyad.value.trim(), 'Başvuran: ' + f.ad.value.trim(), 'Telefon: ' + f.telefon.value.trim());
-  if (f.eposta.value.trim()) s.push('E-posta: ' + f.eposta.value.trim());
-  s.push('Oturduğu ilçe: ' + f.ilce.value.trim(), '', 'Takımın diğer üyeleri:');
-  uyeler.querySelectorAll('.uye').forEach((u, i) => {
-    const [ad, yakinlik, yas] = u.querySelectorAll('input,select');
-    s.push(`${i + 1}. ${ad.value.trim()}, ${yakinlik.value.trim()}, ${yas.value}`);
-  });
-  if (anlat.value.trim()) s.push('', 'Aile hakkında:', anlat.value.trim());
-  s.push('', 'Onaylar (' + new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) + '):',
-    '- Aydınlatma metnini okudum.', '- Katılım koşullarını kabul ediyorum.', '- 18 yaşından büyüğüm, takımdakilerin haberi ve onayı var.',
-    'Metin sürümü: ' + form.dataset.surum);
-  return s.join('\n');
-}
-form.addEventListener('submit', e => {
+const dugme = $('.son .dugme'), durum = $('#durum');
+form.addEventListener('submit', async e => {
   e.preventDefault();
+  if (dugme.disabled) return;
   let ilk = null;
   for (const alan of form.querySelectorAll('input,select')) {   // isteğe bağlı metin kutusunun denetlenecek kuralı yok
     const m = sorun(alan); hataYaz(alan, m); if (m && !ilk) ilk = alan;
   }
-  if (ilk) { $('#hazir').hidden = true; ilk.focus(); return; }
-  const metin = metinYap(), konu = 'Hane Hane başvurusu: ' + form.elements.soyad.value.trim() + ' ailesi';
-  $('#ozet').textContent = metin;
-  $('#hazir').hidden = false;
-  $('#yeniden').href = `mailto:${ALICI}?subject=${encodeURIComponent(konu)}&body=${encodeURIComponent(metin.replace(/\n/g, '\r\n'))}`;
-  $('#hazir').focus();
-  location.href = $('#yeniden').href;
-});
-$('#kopyala').addEventListener('click', async e => {
-  try { await navigator.clipboard.writeText($('#ozet').textContent); e.target.textContent = 'Kopyalandı'; }
-  catch { getSelection().selectAllChildren($('#ozet')); e.target.textContent = 'Metin seçildi, kopyalayın'; }
+  durum.textContent = '';
+  if (ilk) { ilk.focus(); return; }
+
+  const veri = new FormData(form);
+  veri.append('surum', form.dataset.surum);
+  dugme.disabled = true; dugme.textContent = 'Gönderiliyor…';
+  let sonuc;
+  try {
+    const y = await fetch(ADRES, { method: 'POST', body: veri, credentials: 'omit', signal: AbortSignal.timeout(45000) });
+    sonuc = await y.json();
+  } catch {
+    sonuc = { ok: false, mesaj: 'Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.' };
+  }
+  dugme.disabled = false; dugme.textContent = 'Başvuruyu gönder';
+  if (!sonuc.ok) { durum.textContent = sonuc.mesaj + ' Yazdıklarınız duruyor.'; return; }
+  $('#aile-adi').textContent = form.elements.soyad.value.trim();
+  form.hidden = true; $('#hazir').hidden = false; $('#hazir').focus();
+  $('#hazir').scrollIntoView({ block: 'center' });
+  form.reset();
 });

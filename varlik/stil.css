@@ -66,10 +66,12 @@ legend{font:800 29px/1.1 Tabela,sans-serif;padding:0;margin-bottom:14px}
 .hata{color:#a50d27;font-weight:600;font-size:15px;display:block;margin-top:4px}
 [aria-invalid=true]{border-color:#a50d27;box-shadow:0 0 0 1px #a50d27}
 .son{margin-top:26px}
-.hazir{margin-top:26px;border:2px solid var(--yaprak);border-radius:14px;padding:24px}
+.hazir{margin-top:36px;border:2px solid var(--yaprak);border-radius:14px;padding:24px}
 .hazir h3{font-size:30px;color:var(--yaprak);margin-bottom:10px}
-.hazir pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Figtree,sans-serif;background:var(--zemin);border-radius:9px;padding:16px;margin:14px 0;max-height:300px;overflow:auto}
-.ikili{display:flex;flex-wrap:wrap;gap:12px}
+.hazir p:last-child{margin:0}
+.tuzak{position:absolute;left:-9999px;margin:0}
+#durum{font-size:17px;margin:14px 0 0}#durum:empty{display:none}
+.dugme:disabled{opacity:.65;cursor:default}
 details{border-bottom:1.5px solid var(--cizgi);max-width:760px}details:first-of-type{margin-top:24px}
 summary{cursor:pointer;font-weight:700;font-size:19px;padding:17px 0}details p{color:var(--soluk);max-width:64ch}
 footer{background:var(--koyu);color:#f3c9cf;padding:40px 0}

@@ -6,7 +6,7 @@
 <title>Hane Hane: Akşehir'in aile yarışması</title>
 <meta name="description" content="Ailenizle takım kurun, Hane Hane'ye başvurun.">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src https://xn--aksehirhaberportal-v0c.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#b5122e">
 <link rel="icon" href="varlik/kiraz.svg" type="image/svg+xml">
@@ -39,7 +39,7 @@
 <section class="bolum basvuru" id="basvuru"><div class="en">
 <h2>Başvuru formu</h2>
 <div class="iki">
-<form id="form" novalidate data-surum="taslak 1, 29.12.2026">
+<form id="form" novalidate data-surum="taslak 2, 29.12.2026">
 <fieldset><legend>Başvuran kişi</legend>
 <div class="alanlar">
 <label>Aile soyadı<input name="soyad" required maxlength="24" autocomplete="family-name"></label>
@@ -63,13 +63,12 @@
 <label class="onay"><input type="checkbox" name="kosullar" required><span><a href="kosullar.html" target="_blank" rel="noopener">Katılım koşullarını</a> okudum, kabul ediyorum.</span></label>
 <label class="onay"><input type="checkbox" name="yetiskin" required><span>18 yaşından büyüğüm. Takımdaki herkesin, 18 yaşından küçüklerin de anne babasının, bu başvurudan haberi ve onayı var.</span></label>
 </fieldset>
-<div class="son"><button class="dugme kirmizi">Başvuruyu gönder</button></div>
-<div class="hazir" id="hazir" tabindex="-1" hidden><h3>Başvurunuz e-posta olarak hazırlandı</h3>
-<p>E-posta uygulamanız açıldıysa <strong>Gönder</strong>'e basın. Başvurunuz ancak o zaman bize ulaşır.</p>
-<p>Açılmadıysa aşağıdaki metni kopyalayıp <strong>info@aksehirhaberportalı.com</strong> adresine kendiniz gönderin.</p>
-<pre id="ozet" tabindex="0" aria-label="Başvuru metni"></pre>
-<div class="ikili"><button type="button" class="dugme sade" id="kopyala">Metni kopyala</button><a class="dugme sade" id="yeniden" href="#">E-postayı yeniden aç</a></div></div>
+<p class="tuzak" aria-hidden="true"><label>Bu kutuyu boş bırakın<input name="web_adresi" tabindex="-1" autocomplete="off"></label></p>
+<div class="son"><button class="dugme kirmizi">Başvuruyu gönder</button><p class="hata" id="durum" role="alert"></p></div>
 </form>
+<div class="hazir" id="hazir" tabindex="-1" hidden><h3>Başvurunuz gönderildi</h3>
+<p><strong id="aile-adi"></strong> ailesinin başvurusunu aldık. Takımınız seçilirse yazdığınız telefondan ararız.</p>
+<p>Vazgeçmek ya da bir bilgiyi düzeltmek için info@aksehirhaberportalı.com adresine yazabilirsiniz.</p></div>
 <aside class="once"><h3>Başvurmadan önce</h3><ul>
 <li>Başvuruyu 18 yaşından büyük bir aile üyesi yapar.</li>
 <li>Başvuru ücretsizdir. Sizden para ya da kart bilgisi istemeyiz.</li>
@@ -81,15 +80,15 @@
 <section class="bolum" id="sorular"><div class="en">
 <h2>Sorular</h2>
 <details><summary>Takımda kimler olabilir?</summary><p>Aile üyeleriniz ve akrabalarınız. Eşiniz, çocuklarınız, kardeşleriniz, gelin ve damatlar, dedeler ve nineler aynı takımda yer alabilir.</p></details>
-<details><summary>Başvurum size ulaştı mı, nasıl anlarım?</summary><p>E-posta uygulamanızda "Gönderilmiş" klasörüne bakın. Mesaj oradaysa bize yola çıkmıştır.</p></details>
+<details><summary>Başvurum size ulaştı mı, nasıl anlarım?</summary><p>Formu gönderince ekranda "Başvurunuz gönderildi" yazar. Bu yazı çıkmadıysa başvurunuz bize ulaşmamıştır, yeniden deneyin.</p></details>
 <details><summary>Ödül ne?</summary><p>Ödül henüz açıklanmadı. Çekimden önce size yazılı olarak bildirilir.</p></details>
 <details><summary>Başvurumdan vazgeçebilir miyim?</summary><p>Evet. Bize e-posta yazmanız yeterli. Başvurunuzu listeden çıkarır, bilgilerinizi sileriz.</p></details>
 <details><summary>Görüntülerimiz nerede yayınlanır?</summary><p>Yayın yerleri görüntü izni belgesinde tek tek yazar. O belgeyi imzalamadan çekime alınmazsınız.</p></details>
 </div></section>
 <template id="uye-kalip"><div class="uye">
-<label>Adı<input maxlength="30" required></label>
-<label>Yakınlığı<input maxlength="30" required placeholder="Örneğin kardeşim"></label>
-<label>Yaşı<select required><option value="">Seçin</option><option>18 ve üstü</option><option>18 yaşından küçük</option></select></label>
+<label>Adı<input name="uye_ad[]" maxlength="30" required></label>
+<label>Yakınlığı<input name="uye_yakinlik[]" maxlength="30" required placeholder="Örneğin kardeşim"></label>
+<label>Yaşı<select name="uye_yas[]" required><option value="">Seçin</option><option>18 ve üstü</option><option>18 yaşından küçük</option></select></label>
 <button type="button" class="sil" aria-label="Bu üyeyi çıkar">×</button></div></template>
 
 </main>
